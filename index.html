@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Returns Process Flow v2.0</title>
+<style>
+  :root {
+    --ink: #0F1A2B;
+    --ink-soft: #3A4759;
+    --ink-muted: #6B7686;
+    --paper: #FAFAF7;
+    --line: #D8D4C7;
+    --line-strong: #A8A093;
+    --repair: #1D4E7C;
+    --repair-soft: #E8F0F8;
+    --post: #A65B2E;
+    --post-soft: #F7ECE2;
+    --outcome: #4A6B3A;
+    --outcome-soft: #EEF3E8;
+    --warn: #B23A2E;
+    --warn-soft: #F7E4E1;
+    --auto: #6B4E8C;
+    --auto-soft: #EFE8F5;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 48px 96px;
+  }
+
+  /* --- HEADER --- */
+  .doc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .doc-meta .id { font-weight: 600; color: var(--ink); }
+
+  h1 {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 12px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin: 0 0 40px;
+    line-height: 1.5;
+  }
+
+  /* --- RULES BOX --- */
+  .rules {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--warn);
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .rules h2 {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--warn);
+    margin: 0 0 14px;
+    font-weight: 700;
+  }
+  .rules ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 40px;
+  }
+  .rules li {
+    margin-bottom: 8px;
+    break-inside: avoid;
+    font-size: 14.5px;
+  }
+  .rules li strong { color: var(--ink); }
+
+  /* --- SECTION HEADERS --- */
+  h2.section {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 64px 0 8px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  h2.section:first-of-type { border-top: none; padding-top: 0; }
+  .section-tag {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .section-lede {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    margin: 0 0 32px;
+  }
+
+  /* --- OVERVIEW DIAGRAM --- */
+  .diagram {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 32px 28px;
+    margin-bottom: 48px;
+    margin-left: -60px;
+    margin-right: -60px;
+    overflow-x: auto;
+  }
+  .diagram-title {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 20px;
+  }
+
+  /* --- STAGE LIST --- */
+  .stages {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stage {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 20px 24px 22px;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .stage-num {
+    font-family: 'Georgia', serif;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--repair);
+    letter-spacing: -0.02em;
+  }
+  .post .stage-num { color: var(--post); }
+
+  .stage-body h3 {
+    font-family: 'Georgia', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .stage-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--repair);
+    margin-bottom: 12px;
+  }
+  .post .stage-status { color: var(--post); }
+  .outcome .stage-status { color: var(--outcome); }
+
+  .stage-body p {
+    margin: 8px 0;
+    font-size: 14.5px;
+  }
+  .stage-body p.action-line {
+    color: var(--ink);
+    padding-left: 0;
+    text-indent: 0;
+    margin: 14px 0 6px;
+  }
+  .stage-body p.action-line > strong:first-child {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--repair);
+    font-weight: 700;
+    margin: 0 0 3px 0;
+  }
+  .stage.post p.action-line > strong:first-child {
+    color: var(--post);
+  }
+  .stage-body p.action-line strong:not(:first-child) {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .chip {
+    display: inline-block;
+    padding: 3px 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--auto-soft);
+    color: var(--auto);
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .chip.dri {
+    background: var(--repair-soft);
+    color: var(--repair);
+  }
+  .post .chip.dri {
+    background: var(--post-soft);
+    color: var(--post);
+  }
+
+  .decision {
+    background: #FFFBF0;
+    border-left: 3px solid #D4A017;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .decision > strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+    color: #7A5C00;
+  }
+  .decision li strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .decision ul { margin: 4px 0 0; padding-left: 18px; }
+  .decision li { margin-bottom: 3px; }
+
+  .branch-callout {
+    background: var(--post-soft);
+    border: 1px dashed var(--post);
+    padding: 16px 20px;
+    margin: 16px 0 8px;
+    font-size: 14px;
+  }
+  .branch-callout strong {
+    color: var(--post);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* --- REFERENCE TABLE --- */
+  table.ref {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 32px;
+    background: #fff;
+    font-size: 14px;
+  }
+  table.ref th, table.ref td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.ref th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 600;
+    background: #F4F1EA;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  table.ref tr:last-child td { border-bottom: 1px solid var(--line-strong); }
+  table.ref code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    background: #F4F1EA;
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* --- SVG FLOWCHART --- */
+  svg.flowchart {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 1350px;
+    margin: 0 auto;
+  }
+
+  /* --- MISTAKES --- */
+  .mistakes {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn);
+    padding: 24px 28px;
+    margin: 32px 0;
+  }
+  .mistakes h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--warn);
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+  .mistakes ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14.5px;
+  }
+  .mistakes li { margin-bottom: 6px; }
+
+  /* --- LEGEND --- */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-swatch {
+    width: 14px; height: 14px;
+    border-radius: 2px;
+  }
+
+  /* --- FOOTER --- */
+  footer {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 2px solid var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { padding: 24px; max-width: 100%; }
+    .stage, .rules, .diagram, .mistakes { break-inside: avoid; }
+    h2.section { break-after: avoid; }
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 32px 20px; }
+    h1 { font-size: 32px; }
+    .rules ol { columns: 1; }
+    .stage { grid-template-columns: 44px 1fr; gap: 14px; padding: 16px; }
+    .stage-num { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doc-meta">
+    <span class="id">Ops · Field Returns · SOP-01 · v2.0</span>
+    <span>Updated 8.4.2026 · For the Repair Team</span>
+  </div>
+
+  <h1>Field Returns Process Flow <span style="font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:600; color:var(--repair); letter-spacing:0.08em; margin-left:8px;">v2.0</span></h1>
+  <p class="subtitle">
+    From the moment HubSpot creates a card on the Field Returns board to the moment a robot ships back to a customer — or is refurbished, allocated, or scrapped. Follow this in order. Every card, every time.
+  </p>
+
+  <div class="rules">
+    <h2>Ground rules — read before touching a card</h2>
+    <ol>
+      <li><strong>Move cards column by column.</strong> Never skip a stage. If a robot comes in and doesn't need repair, it still passes through Inspection before it moves on. Inspections for non-repair robots are handled on the Post Field Returns board. The one exception: Engineering Review can be skipped if it isn't needed.</li>
+      <li><strong>Every card has exactly one DRI at every stage.</strong> If you touch a card, your name goes on it. If you see a card without a DRI, flag it in <code>tmp-repair-process</code>.</li>
+      <li><strong>Do not edit dates.</strong> Every date field auto-populates when the card moves columns. If a date prompt appears asking you to fill it in, flag it — don't fill it. If a date is empty, the card was never in that column.</li>
+      <li><strong>These are 4 important properties to fill in:</strong> DRI, Primary Issue, Secondary Issue, Outcome. Outcome should only be selected on the Post Field Returns board.</li>
+      <li><strong>Do not add properties, views, or automations.</strong> The card schema is locked — only the operations team can change structure. Ask Ops if you think something is missing.</li>
+      <li><strong>Set Outcome last.</strong> Only after inspection, repair, or refurb has actually concluded — never on intake.</li>
+      <li><strong>Triage in Robot Received is FIFO by Robot Received date.</strong> Exception: a high-priority card jumps the line only if no non-priority card is within a day of breaching the 5-day SLA.</li>
+      <li><strong>Flag broken things in <code>tmp-repair-process</code>.</strong> Missing Slack link on the card, missing Notion card for a physical robot, broken automation, stuck stage. Ops team will review and resolve.</li>
+    </ol>
+  </div>
+
+  <!-- ================= WHY THIS MATTERS ================= -->
+  <div class="section-tag">00 · Context</div>
+  <h2 class="section">Why the Kanban matters</h2>
+  <p class="section-lede">
+    This board is the source of truth for ops reporting. Data flows out of Notion through ETL into Octopus (data warehouse) and lands in Grafana dashboards used by Ops, Engineering, and Finance. If the board is wrong, the dashboards are wrong — and someone downstream makes a decision on bad numbers.
+  </p>
+  <ul style="margin: 8px 0 24px 24px; padding: 0; line-height: 1.7;">
+    <li>P95 turnaround time — Matic target is <strong>5 business days</strong>.</li>
+    <li>Daily intake vs. throughput — the backlog signal.</li>
+    <li>Repair root causes (Primary / Secondary Issue) — feeds Reliability.</li>
+    <li>Robots by stage — where cards are getting stuck.</li>
+    <li>Hours per repair and monthly warranty expense — feeds Finance P&amp;L.</li>
+  </ul>
+  <p style="font-style: italic; color: var(--ink-soft); margin-bottom: 40px;">
+    Goal: no robot is outside a customer's home for more than two weeks.
+  </p>
+
+  <!-- ================= OVERVIEW ================= -->
+  <div class="section-tag">01 · Overview</div>
+  <h2 class="section">Process Flow</h2>
+  <p class="section-lede">
+    A card always starts in <strong>Return Label Needed</strong>. It always ends in one of the terminal states: <strong>Shipped</strong>, <strong>Return to Inventory</strong>, <strong>Team Testing</strong>, <strong>Allocated Engineering/Dev</strong>, <strong>Allocated Replacement</strong>, <strong>Allocated Marketing</strong>, <strong>Allocated Resale</strong>, or <strong>Scrapped</strong>. What happens in the middle depends on the return type — Repair stays on the main board; Refund and Replacement branch to the Post Field Returns board after Robot Received.
+  </p>
+
+  <div class="diagram">
+    <div class="diagram-title">End-to-end flowchart</div>
+    <svg class="flowchart" viewBox="0 0 1350 830" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#3A4759"/>
+        </marker>
+        <marker id="arrow-repair" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4E7C"/>
+        </marker>
+        <marker id="arrow-post" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#A65B2E"/>
+        </marker>
+      </defs>
+
+      <!-- ============ INTAKE (center top) ============ -->
+      <g>
+        <rect x="410" y="25" width="260" height="56" fill="#fff" stroke="#0F1A2B" stroke-width="1.5"/>
+        <text x="540" y="52" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#0F1A2B">Return Label Needed</text>
+        <text x="540" y="70" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">HubSpot creates card</text>
+      </g>
+      <line x1="540" y1="81" x2="540" y2="107" stroke="#3A4759" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <g>
+        <rect x="410" y="109" width="260" height="56" fill="#fff" stroke="#0F1A2B" stroke-width="1.5"/>
+        <text x="540" y="136" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#0F1A2B">Return in Progress</text>
+        <text x="540" y="154" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">Label sent · card auto-moves</text>
+      </g>
+      <line x1="540" y1="165" x2="540" y2="191" stroke="#3A4759" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <g>
+        <rect x="410" y="193" width="260" height="56" fill="#fff" stroke="#0F1A2B" stroke-width="1.5"/>
+        <text x="540" y="220" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#0F1A2B">Robot Received</text>
+        <text x="540" y="238" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">Whoever moves it tags themselves as DRI</text>
+      </g>
+
+      <!-- Return type branch labels -->
+      <text x="305" y="270" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1D4E7C" letter-spacing="1">RETURN TYPE = REPAIR</text>
+      <text x="945" y="270" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#A65B2E" letter-spacing="1">RETURN TYPE = REFUND / REPLACEMENT</text>
+
+      <!-- Branch arrows -->
+      <path d="M 450 249 Q 340 295 305 313" fill="none" stroke="#1D4E7C" stroke-width="1.5" marker-end="url(#arrow-repair)"/>
+      <path d="M 630 249 Q 890 295 945 313" fill="none" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <!-- ============ MAIN REPAIRS BOARD ============ -->
+      <g>
+        <rect x="175" y="315" width="260" height="54" fill="#E8F0F8" stroke="#1D4E7C" stroke-width="1.5"/>
+        <text x="305" y="347" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#1D4E7C">Inspection in Progress</text>
+      </g>
+      <line x1="305" y1="369" x2="305" y2="393" stroke="#1D4E7C" stroke-width="1.5" marker-end="url(#arrow-repair)"/>
+
+      <!-- Optional Engineering Review (repair side, dashed, far left) -->
+      <g>
+        <rect x="15" y="395" width="150" height="54" fill="#fff" stroke="#1D4E7C" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="90" y="420" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="600" fill="#1D4E7C">Engineering Review</text>
+        <text x="90" y="437" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">optional · if needed</text>
+      </g>
+      <path d="M 200 369 Q 100 380 90 393" fill="none" stroke="#1D4E7C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-repair)"/>
+      <path d="M 165 422 L 173 422" fill="none" stroke="#1D4E7C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-repair)"/>
+
+      <g>
+        <rect x="175" y="395" width="260" height="54" fill="#E8F0F8" stroke="#1D4E7C" stroke-width="1.5"/>
+        <text x="305" y="427" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#1D4E7C">Repair in Progress</text>
+      </g>
+      <line x1="305" y1="449" x2="305" y2="473" stroke="#1D4E7C" stroke-width="1.5" marker-end="url(#arrow-repair)"/>
+
+      <g>
+        <rect x="175" y="475" width="260" height="54" fill="#E8F0F8" stroke="#1D4E7C" stroke-width="1.5"/>
+        <text x="305" y="507" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#1D4E7C">QC in Progress</text>
+      </g>
+      <line x1="305" y1="529" x2="305" y2="553" stroke="#1D4E7C" stroke-width="1.5" marker-end="url(#arrow-repair)"/>
+
+      <g>
+        <rect x="175" y="555" width="260" height="54" fill="#E8F0F8" stroke="#1D4E7C" stroke-width="1.5"/>
+        <text x="305" y="580" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#1D4E7C">Repairs Done</text>
+        <text x="305" y="598" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">handoff to Sahil before 1pm</text>
+      </g>
+      <line x1="305" y1="609" x2="305" y2="633" stroke="#1D4E7C" stroke-width="1.5" marker-end="url(#arrow-repair)"/>
+
+      <g>
+        <rect x="175" y="635" width="260" height="64" fill="#1D4E7C" stroke="#1D4E7C" stroke-width="1.5"/>
+        <text x="305" y="662" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#fff">Shipped</text>
+        <text x="305" y="681" text-anchor="middle" font-family="monospace" font-size="10" fill="#E8F0F8">terminal · Sahil owns · Shopify date</text>
+      </g>
+
+      <!-- ============ POST FIELD RETURNS BOARD ============ -->
+      <g>
+        <rect x="815" y="315" width="260" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="945" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#A65B2E">To Be Inspected</text>
+        <text x="945" y="358" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">inbox · Rahul assigns DRI</text>
+      </g>
+      <line x1="945" y1="369" x2="945" y2="393" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <g>
+        <rect x="815" y="395" width="260" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="945" y="427" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#A65B2E">Inspection in Progress</text>
+      </g>
+
+      <!-- Four-way branch from Inspection: like-new / Engineering Review (dashed) / Refurb / Scrapped -->
+      <path d="M 860 449 Q 720 465 577 473" fill="none" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <path d="M 900 449 Q 850 465 780 473" fill="none" stroke="#A65B2E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-post)"/>
+      <line x1="945" y1="449" x2="945" y2="473" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <path d="M 1020 449 Q 1090 465 1135 473" fill="none" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <!-- Row: Like-new QC | Engineering Review (dashed) | Refurb in Progress | Scrapped -->
+      <g>
+        <rect x="490" y="475" width="175" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="577" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="600" fill="#A65B2E">QC in Progress</text>
+        <text x="577" y="518" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">if like-new</text>
+      </g>
+      <g>
+        <rect x="700" y="475" width="125" height="54" fill="#fff" stroke="#A65B2E" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="762" y="498" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#A65B2E">Engineering Review</text>
+        <text x="762" y="516" text-anchor="middle" font-family="monospace" font-size="9" fill="#6B7686">optional · if needed</text>
+      </g>
+      <g>
+        <rect x="835" y="475" width="220" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="945" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="600" fill="#A65B2E">Refurb in Progress</text>
+        <text x="945" y="518" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">if refurb needed</text>
+      </g>
+      <g>
+        <rect x="1075" y="475" width="120" height="54" fill="#F7E4E1" stroke="#B23A2E" stroke-width="1.5"/>
+        <text x="1135" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="600" fill="#B23A2E">Scrapped</text>
+        <text x="1135" y="518" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">terminal</text>
+      </g>
+
+      <!-- ER dashed loop back to Refurb in Progress (short horizontal arrow at same y) -->
+      <path d="M 825 502 L 833 502" fill="none" stroke="#A65B2E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-post)"/>
+
+      <!-- Like-new QC → Return to Inventory (long arrow down) -->
+      <line x1="577" y1="529" x2="577" y2="633" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <!-- Refurb path: Refurb in Progress → QC in Progress → Refurb Complete -->
+      <line x1="945" y1="529" x2="945" y2="553" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <g>
+        <rect x="835" y="555" width="220" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="945" y="580" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="600" fill="#A65B2E">QC in Progress</text>
+        <text x="945" y="598" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">refurb path</text>
+      </g>
+      <line x1="945" y1="609" x2="945" y2="633" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <g>
+        <rect x="835" y="635" width="220" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="945" y="667" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#A65B2E">Refurb Complete</text>
+      </g>
+
+      <!-- Return to Inventory (terminal, from like-new path) -->
+      <g>
+        <rect x="490" y="635" width="175" height="54" fill="#4A6B3A" stroke="#4A6B3A" stroke-width="1.5"/>
+        <text x="577" y="660" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="600" fill="#fff">Return to Inventory</text>
+        <text x="577" y="678" text-anchor="middle" font-family="monospace" font-size="10" fill="#EEF3E8">outcome · terminal</text>
+      </g>
+
+      <!-- Five outcomes from Refurb Complete -->
+      <g>
+        <rect x="450" y="735" width="120" height="56" fill="#4A6B3A" stroke="#4A6B3A" stroke-width="1.5"/>
+        <text x="510" y="762" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#fff">Team Testing</text>
+        <text x="510" y="780" text-anchor="middle" font-family="monospace" font-size="9" fill="#EEF3E8">outcome · terminal</text>
+      </g>
+      <g>
+        <rect x="585" y="735" width="195" height="56" fill="#4A6B3A" stroke="#4A6B3A" stroke-width="1.5"/>
+        <text x="682" y="762" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#fff">Allocated Engineering/Dev</text>
+        <text x="682" y="780" text-anchor="middle" font-family="monospace" font-size="9" fill="#EEF3E8">outcome · terminal</text>
+      </g>
+      <g>
+        <rect x="795" y="735" width="200" height="56" fill="#4A6B3A" stroke="#4A6B3A" stroke-width="1.5"/>
+        <text x="895" y="762" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#fff">Allocated Replacement</text>
+        <text x="895" y="780" text-anchor="middle" font-family="monospace" font-size="9" fill="#EEF3E8">outcome · terminal</text>
+      </g>
+      <g>
+        <rect x="1010" y="735" width="165" height="56" fill="#4A6B3A" stroke="#4A6B3A" stroke-width="1.5"/>
+        <text x="1092" y="762" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#fff">Allocated Marketing</text>
+        <text x="1092" y="780" text-anchor="middle" font-family="monospace" font-size="9" fill="#EEF3E8">outcome · terminal</text>
+      </g>
+      <g>
+        <rect x="1190" y="735" width="150" height="56" fill="#4A6B3A" stroke="#4A6B3A" stroke-width="1.5"/>
+        <text x="1265" y="762" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#fff">Allocated Resale</text>
+        <text x="1265" y="780" text-anchor="middle" font-family="monospace" font-size="9" fill="#EEF3E8">outcome · terminal</text>
+      </g>
+
+      <!-- Arrows from Refurb Complete to five outcomes -->
+      <path d="M 855 689 Q 700 715 510 733" fill="none" stroke="#4A6B3A" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <path d="M 900 689 Q 820 715 682 733" fill="none" stroke="#4A6B3A" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <path d="M 945 689 Q 920 715 895 733" fill="none" stroke="#4A6B3A" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <path d="M 990 689 Q 1040 715 1092 733" fill="none" stroke="#4A6B3A" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <path d="M 1035 689 Q 1150 715 1265 733" fill="none" stroke="#4A6B3A" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <!-- Column labels at very bottom -->
+      <text x="305" y="815" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1D4E7C" letter-spacing="1">MAIN REPAIRS BOARD</text>
+      <text x="945" y="815" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#A65B2E" letter-spacing="1">POST FIELD RETURNS BOARD</text>
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:#E8F0F8; border:1px solid #1D4E7C;"></span>Main Repairs stage</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#F7ECE2; border:1px solid #A65B2E;"></span>Post Field Returns stage</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#1D4E7C;"></span>Shipping terminal</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#4A6B3A;"></span>Outcome terminal</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#F7E4E1; border:1px solid #B23A2E;"></span>Scrap terminal</div>
+    </div>
+  </div>
+
+  <!-- ================= PIPELINE 1 ================= -->
+  <div class="section-tag">02 · Main Repairs Board</div>
+  <h2 class="section">The repair pipeline, stage by stage</h2>
+  <p class="section-lede">
+    For robots that will be repaired and sent back to the same customer. This is the default path. If the return type is Refund or Replacement, the card branches off at Robot Received — see Section 03.
+  </p>
+
+  <div class="stages">
+
+    <div class="stage">
+      <div class="stage-num">01</div>
+      <div class="stage-body">
+        <h3>Return Label Needed</h3>
+        <div class="stage-status">Column · Intake</div>
+        <p class="action-line"><strong>How card arrives</strong>HubSpot automation creates the card here the moment Support opens a return.</p>
+        <p class="action-line"><strong>What auto-fires</strong>If HubSpot's <code>label needed?</code> field is Yes, a shipping label is generated and the card auto-moves to <em>Return in Progress</em>. If No (customer is dropping off or picking up), no label is generated.</p>
+        <p class="action-line"><strong>Your action</strong>None if label needed = Yes. If label needed = No, manually move the card to <em>Return in Progress</em>.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Support</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">02</div>
+      <div class="stage-body">
+        <h3>Return in Progress</h3>
+        <div class="stage-status">Column · Awaiting robot</div>
+        <p class="action-line"><strong>What's happening</strong>The label is with the customer. The card sits here until the robot physically arrives at Matic.</p>
+        <p class="action-line"><strong>Your action</strong>None. Do not move the card until Vasu confirms the robot has been received.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Customer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">03</div>
+      <div class="stage-body">
+        <h3>Robot Received</h3>
+        <div class="stage-status">Column · Holding &amp; triage</div>
+        <p class="action-line"><strong>Who moves card</strong>Whoever from the repair team physically pulls the robot from the receiving pile and looks up the customer. If volume is high (~40 cards/day); the whole team pitches in.</p>
+        <p class="action-line"><strong>Tag yourself as DRI</strong>The person who moves the card is the DRI at this stage — even if you're not going to be the repair DRI later. There is no auto-tag. If Robot Received has a card without a DRI, flag it in <code>tmp-repair-process</code>.</p>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Arrived at Matic date</span></p>
+        <p class="action-line"><strong>Return-to-shipper robots</strong>Separate pile in the corner (labeled). Different flow — do not put them in the main pile.</p>
+        <div class="decision">
+          <strong>Return type routing</strong>
+          <ul>
+            <li>If <strong>Repair</strong> → the card <strong>stays in Robot Received</strong> with you as DRI. It waits here until the repair team is ready to pick it up. Triage is FIFO by Arrived-at-Matic date, with SLA-breach risk as the only override.</li>
+            <li>If <strong>Refund</strong> or <strong>Replacement</strong> → automation moves the card straight to the Post Field Returns board, into the <em>To Be Inspected</em> column. No further action on this board.</li>
+          </ul>
+        </div>
+        <div class="fields">
+          <span class="chip dri">DRI: Repairs — manually moved by whoever has bandwidth; add DRI tag manually; Vasu is default DRI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">04</div>
+      <div class="stage-body">
+        <h3>Inspection in Progress</h3>
+        <div class="stage-status">Column · Diagnose</div>
+        <p class="action-line"><strong>Who moves card</strong>Whoever picks up the robot next — driven by FIFO on Robot Received date, unless a non-priority card is within a day of breaching the 5-day SLA (then pick that one). Tag yourself as Repairs DRI on the move.</p>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Inspection Started date</span></p>
+        <p class="action-line"><strong>Your job</strong>Open the robot, diagnose the issue, and fill in <code>Primary Issue</code> and <code>Secondary Issue</code>.</p>
+        <div class="decision">
+          <strong>Route decision</strong>
+          <ul>
+            <li>If the issue needs engineering input → set the Engineering DRI and move to <em>Engineering Review</em>. The Engineering DRI is auto-notified in the Slack channel.</li>
+            <li>If you can repair it yourself → move directly to <em>Repair in Progress</em>. Skip Engineering Review.</li>
+          </ul>
+        </div>
+        <div class="fields">
+          <span class="chip dri">DRI: Repairs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">05</div>
+      <div class="stage-body">
+        <h3>Engineering Review <span style="font-size:14px; font-weight:normal; color:var(--ink-muted);">— optional</span></h3>
+        <div class="stage-status">Column · Escalation only</div>
+        <p class="action-line"><strong>When used</strong>Only when Inspection determined that engineering input is needed. Most cards skip this stage.</p>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Engineering Review Started date</span></p>
+        <p class="action-line"><strong>Your action</strong>Wait for engineering. When engineering hands the robot back, move to <em>Repair in Progress</em>.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Engineering DRI + Repairs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">06</div>
+      <div class="stage-body">
+        <h3>Repair in Progress</h3>
+        <div class="stage-status">Column · Fix</div>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Repair Started date</span></p>
+        <p class="action-line"><strong>Your job</strong>Perform the repair. When done, move to <em>QC in Progress</em>.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Same repair member (carries over)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">07</div>
+      <div class="stage-body">
+        <h3>QC in Progress</h3>
+        <div class="stage-status">Column · Verify</div>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">QC Started date</span></p>
+        <p class="action-line"><strong>Your job</strong>Run QC. When it passes, move to <em>Repairs Done</em>. If it fails, move back to <em>Repair in Progress</em>.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Same repair member (carries over)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">08</div>
+      <div class="stage-body">
+        <h3>Repairs Done</h3>
+        <div class="stage-status">Column · Ready to ship</div>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Repairs Done date</span></p>
+        <p class="action-line"><strong>Physical handoff</strong>Walk the robot + printed service report to Sahil (or whoever is on pack-out) <strong>before 1pm</strong>. Hand it directly — do not put it on a shelf.</p>
+        <p class="action-line"><strong>After 1pm rule</strong>If QC finishes after 1pm, the robot stays in the repair room until the next morning. Pack-out closes at 3:30pm and won't get to same-day drops after 1pm. Do the handoff first thing when they open.</p>
+        <p class="action-line"><strong>DRI</strong>The repair team DRI stays on this card (pack-out doesn't have Notion access). Add Sahil's name manually as a secondary. This is a known workaround until pack-out gets access.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Same repair member (stays on card)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-num">09</div>
+      <div class="stage-body">
+        <h3>Shipped</h3>
+        <div class="stage-status">Column · Terminal</div>
+        <p class="action-line"><strong>Who moves card</strong>Sahil, after packaging and generating the return shipping label. If Sahil doesn't have Notion access on a given day, the repair team DRI moves it on his behalf.</p>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Date Shipped Back to Customer</span> pulled from the Shopify fulfillment date.</p>
+        <p class="action-line"><strong>Safety net</strong>Even if the card isn't moved manually, the ship date will still populate from Shopify — but always move the card so the board reflects reality.</p>
+        <p class="action-line"><strong>Later</strong><span class="chip">Date Customer Received</span> auto-fills when tracking shows delivery.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Sahil (pack-out) · repair DRI stays as backup</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PIPELINE 2 ================= -->
+  <div class="section-tag">03 · Post Field Returns Board</div>
+  <h2 class="section">The refund &amp; replacement pipeline</h2>
+  <p class="section-lede">
+    Cards branch here from Robot Received when the return type is Refund or Replacement. The refurb team owns this board. Refunds still need to happen quickly, so treat these with urgency — don't leave robots sitting in the inbox.
+  </p>
+
+  <div class="branch-callout">
+    <strong>Handoff from the repairs board</strong>
+    A card lands in the <em>To Be Inspected</em> column via automation, based on the return type set in HubSpot. The Outcome field must be blank on arrival — Outcome is only set once inspection or refurb concludes.
+  </div>
+
+  <div class="stages">
+
+    <div class="stage post">
+      <div class="stage-num">01</div>
+      <div class="stage-body">
+        <h3>To Be Inspected</h3>
+        <div class="stage-status">Column · Inbox</div>
+        <p class="action-line"><strong>How card arrives</strong>Automation from the Robot Received column on the main board, triggered by return type = Refund or Replacement. Also: if a card on the repair board has its return type flipped to Refund/Replacement mid-flow, automation moves it here from whatever stage it was in.</p>
+        <p class="action-line"><strong>Rahul's job</strong>Check this column daily. Assign a refurb team member as DRI and move the card to <em>Inspection in Progress</em>. Refunds should not sit here waiting.</p>
+        <p class="action-line"><strong>Triage rule</strong>By priority, not FIFO. SLA pressure is lower than the repair pipeline, but backlogs still get flagged.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Rahul</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage post">
+      <div class="stage-num">02</div>
+      <div class="stage-body">
+        <h3>Inspection in Progress</h3>
+        <div class="stage-status">Column · Diagnose</div>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Inspection Started date</span></p>
+        <p class="action-line"><strong>Your job</strong>Inspect the robot. Fill in <code>Primary Issue</code> and <code>Secondary Issue</code> if applicable.</p>
+        <div class="decision">
+          <strong>Route decision</strong>
+          <ul>
+            <li>If robot looks <strong>brand new / unused</strong> → move directly to <em>QC in Progress</em>.</li>
+            <li>If robot has been <strong>used but fixable</strong> → move to <em>Refurb in Progress</em>.</li>
+            <li>If the issue is <strong>unusual or needs engineering input</strong> → move to <em>Engineering Review</em>.</li>
+            <li>If robot is <strong>damaged beyond repair</strong> → set Outcome = <em>Scrapped</em>. For anything unusual, flag Karthik (Engineering team lead) before scrapping.</li>
+          </ul>
+        </div>
+        <div class="fields">
+          <span class="chip dri">DRI: Refurb team member</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage post">
+      <div class="stage-num">03</div>
+      <div class="stage-body">
+        <h3>Engineering Review <span style="font-size:14px; font-weight:normal; color:var(--ink-muted);">— optional</span></h3>
+        <div class="stage-status">Column · Escalation only</div>
+        <p class="action-line"><strong>When used</strong>Refurb bots that engineering wants to look at — usually because the issue is interesting, or because engineering wants the unit for reliability studies. Most cards skip this stage.</p>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">Engineering Review Started date</span></p>
+        <p class="action-line"><strong>Kept for study</strong>If engineering keeps the robot for a reliability study, the Outcome is set to <em>Allocated Engineering/Dev</em>. Do not push it back into Refurb.</p>
+        <p class="action-line"><strong>Otherwise</strong>When engineering hands the robot back, move to <em>Refurb in Progress</em> (or back to <em>QC in Progress</em> if the robot doesn't need refurb work).</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Engineering DRI + Refurb team member</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage post">
+      <div class="stage-num">04</div>
+      <div class="stage-body">
+        <h3>Refurb in Progress</h3>
+        <div class="stage-status">Column · Restore</div>
+        <p class="action-line"><strong>When used</strong>Robot has been used and needs to be brought back to shippable condition. Brand-new-looking robots skip this stage.</p>
+        <p class="action-line"><strong>Your job</strong>Refurbish. When done, move to <em>QC in Progress</em>.</p>
+        <div class="fields">
+          <span class="chip dri">DRI: Refurb team member</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage post">
+      <div class="stage-num">05</div>
+      <div class="stage-body">
+        <h3>QC in Progress</h3>
+        <div class="stage-status">Column · Verify</div>
+        <p class="action-line"><strong>Auto-fills</strong><span class="chip">QC Started date</span></p>
+        <p class="action-line"><strong>Your job</strong>Run QC. What happens after depends on how this robot got here:</p>
+        <div class="decision">
+          <strong>After QC passes</strong>
+          <ul>
+            <li>If this robot was <strong>like-new</strong> and skipped Refurb → set Outcome = <em>Return to Inventory</em>. The card is done.</li>
+            <li>If this robot came through <strong>Refurb in Progress</strong> → move card to <em>Refurb Complete</em>. Outcome gets set there.</li>
+          </ul>
+        </div>
+        <div class="fields">
+          <span class="chip dri">DRI: Refurb team member</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage post">
+      <div class="stage-num">06</div>
+      <div class="stage-body">
+        <h3>Refurb Complete</h3>
+        <div class="stage-status">Column · Ready for allocation</div>
+        <p class="action-line"><strong>What's happening</strong>Only refurbished robots land here. Like-new robots skipped this stage and went straight to <em>Return to Inventory</em>.</p>
+        <p class="action-line"><strong>Set Outcome</strong>Pick from the four allocation outcomes below based on where the robot is going. The card leaves this column when Outcome is set.</p>
+        <div class="decision">
+          <strong>Allocation outcomes</strong>
+          <ul>
+            <li><strong>Team Testing</strong> — internal team testing use. Matches the <code>#team-testing</code> channel.</li>
+            <li><strong>Allocated Engineering/Dev</strong> — engineering or dev testing use, or a reliability study.</li>
+            <li><strong>Allocated Replacement</strong> — used to fulfill a customer replacement order.</li>
+            <li><strong>Allocated Marketing</strong> — for marketing use (influencer, giveaway, shoot, etc.).</li>
+            <li><strong>Allocated Resale</strong> — earmarked for future discounted resale. Included even though we don't sell today. Only relevant when we have refurb inventory built up.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage outcome">
+      <div class="stage-num" style="color: var(--outcome);">→</div>
+      <div class="stage-body">
+        <h3>Outcomes (terminal)</h3>
+        <div class="stage-status" style="color: var(--outcome);">Set on the Outcome field</div>
+        <p class="action-line"><strong>Return to Inventory</strong>Set at <em>QC in Progress</em> on the like-new path. Robot looks brand new and passes QC. Goes back to new inventory.</p>
+        <p class="action-line"><strong>Team Testing</strong>Set at <em>Refurb Complete</em>. Robot is retained for internal team testing.</p>
+        <p class="action-line"><strong>Allocated Engineering/Dev</strong>Set at <em>Refurb Complete</em> or <em>Engineering Review</em>. Robot goes to engineering for dev work or a reliability study.</p>
+        <p class="action-line"><strong>Allocated Replacement</strong>Set at <em>Refurb Complete</em>. Robot fulfills a customer replacement order.</p>
+        <p class="action-line"><strong>Allocated Marketing</strong>Set at <em>Refurb Complete</em>. Robot goes to marketing (influencer, giveaway, shoot).</p>
+        <p class="action-line"><strong>Allocated Resale</strong>Set at <em>Refurb Complete</em>. Earmarked for future discounted resale.</p>
+        <p class="action-line"><strong>Scrapped</strong>Set at <em>Inspection in Progress</em>. Beyond repair. Do not use this outcome on intake — only after inspection concludes. Flag Karthik for anything unusual.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= COMMON MISTAKES ================= -->
+  <div class="section-tag">04 · Watch outs</div>
+  <h2 class="section">Common mistakes to stop making</h2>
+
+  <div class="mistakes">
+    <h3>Things that broke the data — don't repeat these</h3>
+    <ul>
+      <li><strong>Skipping columns.</strong> Cards going from Robot Received straight to QC (bypassing Inspection and Repair) leave gaps in every date field. (Engineering Review is the only stage that can be skipped.)</li>
+      <li><strong>Leaving DRI blank.</strong> If a card has no owner, no one is looking at it. Set DRI at every stage. There is no auto-tag on Robot Received — whoever moves the card owns it.</li>
+      <li><strong>Assuming Vasu owns Robot Received.</strong> If a card is sitting in Robot Received without a DRI, flag it in <code>tmp-repair-process</code> — someone touched the robot, they just forgot to tag themselves.</li>
+      <li><strong>Setting Outcome on intake.</strong> Outcome is a conclusion, not a category. It gets set at the end of inspection, repair, or refurb — never on the way in.</li>
+      <li><strong>Scrapping robots.</strong> If a robot might be scrapped, it goes through inspection first. For anything unusual, it should be flagged to the Engineering team lead (Karthik).</li>
+      <li><strong>Editing dates manually.</strong> Every date auto-populates from a column move. Editing them corrupts the analysis. If a date prompt appears in the UI asking you to enter one, that's a bug — flag it in <code>tmp-repair-process</code>.</li>
+      <li><strong>Adding new properties to cards.</strong> The schema is locked. Only Ops team can change structure. If a property gets added to one card, it appears on the template forever. Ask Sam if you think something is missing.</li>
+      <li><strong>Putting the packed robot on a shelf.</strong> After 1pm, hold overnight in the repair room instead. Pack-out only accepts physical handoffs before 1pm — nothing goes on a shelf.</li>
+      <li><strong>Waiting for engineering in the wrong column.</strong> If you're waiting on engineering, the card belongs in <em>Engineering Review</em> — not <em>Inspection</em> or <em>Repair in Progress</em>. Move it, or the turnaround metric gets skewed.</li>
+    </ul>
+  </div>
+
+  <!-- ================= KNOWN GAPS ================= -->
+  <div class="section-tag">04.5 · Known gaps</div>
+  <h2 class="section">Known gaps &amp; active issues</h2>
+  <p class="section-lede">
+    These are things we know are broken or unfinished. Flag them in <code>tmp-repair-process</code> when you hit them. Ops will review and resolve.
+  </p>
+
+  <div class="mistakes" style="border-left-color: var(--post); background: #FCF6F1;">
+    <h3 style="color: var(--post);">Broken / in-flight</h3>
+    <ul>
+      <li><strong>Slack links missing on Notion cards.</strong> The auto-population (Alessandro's automation) is not firing consistently. Without the Slack link, repair loses all history context. Flag any card that arrives without one.</li>
+      <li><strong>Robots arriving with no Notion card.</strong> Happened with Netflix shoot bots and occasional customer returns. Post in <code>tmp-repair-process</code> with the robot ID and where it came from; Ops opens the card. Ops will work with marketing team to tighten these cases.</li>
+      <li><strong>Return-to-shipper backlog.</strong> ~30 robots have been received back with no customer outreach attempted. The tracking sheet Sam maintained was abandoned two months ago. Ops is rebuilding this.</li>
+      <li><strong>Priority labels not routing correctly.</strong> High/medium/low labels on cards are not reliably triggering the priority queue. Sam is fixing. Until then, use FIFO with SLA-breach as the override.</li>
+      <li><strong>Pack-out Notion access.</strong> Sahil and the pack-out crew don't have edit access to Matic Robots. Workaround: repair team DRI stays on the card through Shipped.</li>
+      <li><strong>HubSpot ticket owner vs. submitter.</strong> When the ticket submitter and the robot owner are different people (spouse, family member), it's confusing on the Notion card. Ops is looking into this to see if both owner and ticket submitter can be populated separately.</li>
+      <li><strong>Engineering response lag.</strong> Slack replies from engineering sometimes land at 8–9pm when the repair shift is off. Vivek to sync with Karthik and Jerome on aligning hardware team leads to the workflow.</li>
+      <li><strong>FedEx late-day deliveries.</strong> Robots arriving after receiving is closed get checked in the next morning, which lumps the data. Accepted as-is for now; being monitored.</li>
+    </ul>
+  </div>
+
+  <!-- ================= REFERENCE ================= -->
+  <div class="section-tag">05 · Reference</div>
+  <h2 class="section">Date field reference</h2>
+
+  <h3 style="font-family:Georgia,serif; font-size:18px; margin: 24px 0 4px;">Every date field (all auto-populated)</h3>
+  <table class="ref">
+    <thead>
+      <tr><th>Field</th><th>Populates when…</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Arrived at Matic date</code></td><td>Card moves to Robot Received</td><td>Notion automation</td></tr>
+      <tr><td><code>Inspection Started date</code></td><td>Card moves to Inspection in Progress</td><td>Notion automation</td></tr>
+      <tr><td><code>Engineering Review Started date</code></td><td>Card moves to Engineering Review</td><td>Notion automation</td></tr>
+      <tr><td><code>Repair Started date</code></td><td>Card moves to Repair in Progress</td><td>Notion automation</td></tr>
+      <tr><td><code>QC Started date</code></td><td>Card moves to QC in Progress</td><td>Notion automation</td></tr>
+      <tr><td><code>Repairs Done date</code></td><td>Card moves to Repairs Done</td><td>Notion automation</td></tr>
+      <tr><td><code>Date Shipped Back to Customer</code></td><td>Shopify fulfillment date is set</td><td>Shopify sync</td></tr>
+      <tr><td><code>Date Customer Received</code></td><td>Tracking marks delivery</td><td>Shopify / carrier</td></tr>
+      <tr><td><code>Repair Duration</code></td><td>Continuously</td><td>Auto-calculated formula</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family:Georgia,serif; font-size:18px; margin: 32px 0 4px;">These properties should never be blank, unless it has not touched respective stage.</h3>
+  <table class="ref">
+    <thead>
+      <tr><th>Field</th><th>When to set</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>DRI</code></td><td>Every column move. Never leave blank.</td></tr>
+      <tr><td><code>Primary Issue</code></td><td>During Inspection.</td></tr>
+      <tr><td><code>Secondary Issue</code></td><td>During Inspection, if applicable.</td></tr>
+      <tr><td><code>Outcome</code></td><td>Only at the end — after inspection, repair, or refurb concludes. Values: <em>Shipped, Return to Inventory, Team Testing, Allocated Engineering/Dev, Allocated Replacement, Allocated Marketing, Allocated Resale, Scrapped.</em></td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <span>Field Returns · SOP-01 · v2.0 · 8.4.2026</span>
+    <span>Questions → Operations · Flag issues in <code>#tmp-repair-process</code></span>
+  </footer>
+
+</div>
+</body>
+</html>
