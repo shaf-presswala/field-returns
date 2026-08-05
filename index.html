@@ -411,13 +411,13 @@
     <h2>Ground rules — read before touching a card</h2>
     <ol>
       <li><strong>Move cards column by column.</strong> Never skip a stage. If a robot comes in and doesn't need repair, it still passes through Inspection before it moves on. Inspections for non-repair robots are handled on the Post Field Returns board. The one exception: Engineering Review can be skipped if it isn't needed.</li>
-      <li><strong>Every card has exactly one DRI at every stage.</strong> If you touch a card, your name goes on it. If you see a card without a DRI, flag it in <code>tmp-repair-process</code>.</li>
+      <li><strong>Every card has exactly one DRI at every stage.</strong> If you touch a card, your name goes on it. If you see a card without a DRI, flag it in <code>tmp-repair-refurb-process</code>.</li>
       <li><strong>Do not edit dates.</strong> Every date field auto-populates when the card moves columns. If a date prompt appears asking you to fill it in, flag it — don't fill it. If a date is empty, the card was never in that column.</li>
       <li><strong>These are 4 important properties to fill in:</strong> DRI, Primary Issue, Secondary Issue, Outcome. Outcome should only be selected on the Post Field Returns board.</li>
       <li><strong>Do not add properties, views, or automations.</strong> The card schema is locked — only the operations team can change structure. Ask Ops if you think something is missing.</li>
       <li><strong>Set Outcome last.</strong> Only after inspection, repair, or refurb has actually concluded — never on intake.</li>
       <li><strong>Triage in Robot Received is FIFO by Robot Received date.</strong> Exception: a high-priority card jumps the line only if no non-priority card is within a day of breaching the 5-day SLA.</li>
-      <li><strong>Flag broken things in <code>tmp-repair-process</code>.</strong> Missing Slack link on the card, missing Notion card for a physical robot, broken automation, stuck stage. Ops team will review and resolve.</li>
+      <li><strong>Flag broken things in <code>tmp-repair-refurb-process</code>.</strong> Missing Slack link on the card, missing Notion card for a physical robot, broken automation, stuck stage. Ops team will review and resolve.</li>
     </ol>
   </div>
 
@@ -689,7 +689,7 @@
         <h3>Robot Received</h3>
         <div class="stage-status">Column · Holding &amp; triage</div>
         <p class="action-line"><strong>Who moves card</strong>Whoever from the repair team physically pulls the robot from the receiving pile and looks up the customer. If volume is high (~40 cards/day); the whole team pitches in.</p>
-        <p class="action-line"><strong>Tag yourself as DRI</strong>The person who moves the card is the DRI at this stage — even if you're not going to be the repair DRI later. There is no auto-tag. If Robot Received has a card without a DRI, flag it in <code>tmp-repair-process</code>.</p>
+        <p class="action-line"><strong>Tag yourself as DRI</strong>The person who moves the card is the DRI at this stage — even if you're not going to be the repair DRI later. There is no auto-tag. If Robot Received has a card without a DRI, flag it in <code>tmp-repair-refurb-process</code>.</p>
         <p class="action-line"><strong>Auto-fills</strong><span class="chip">Arrived at Matic date</span></p>
         <p class="action-line"><strong>Return-to-shipper robots</strong>Separate pile in the corner (labeled). Different flow — do not put them in the main pile.</p>
         <div class="decision">
@@ -940,10 +940,10 @@
     <ul>
       <li><strong>Skipping columns.</strong> Cards going from Robot Received straight to QC (bypassing Inspection and Repair) leave gaps in every date field. (Engineering Review is the only stage that can be skipped.)</li>
       <li><strong>Leaving DRI blank.</strong> If a card has no owner, no one is looking at it. Set DRI at every stage. There is no auto-tag on Robot Received — whoever moves the card owns it.</li>
-      <li><strong>Assuming Vasu owns Robot Received.</strong> If a card is sitting in Robot Received without a DRI, flag it in <code>tmp-repair-process</code> — someone touched the robot, they just forgot to tag themselves.</li>
+      <li><strong>Assuming Vasu owns Robot Received.</strong> If a card is sitting in Robot Received without a DRI, flag it in <code>tmp-repair-refurb-process</code> — someone touched the robot, they just forgot to tag themselves.</li>
       <li><strong>Setting Outcome on intake.</strong> Outcome is a conclusion, not a category. It gets set at the end of inspection, repair, or refurb — never on the way in.</li>
       <li><strong>Scrapping robots.</strong> If a robot might be scrapped, it goes through inspection first. For anything unusual, it should be flagged to the Engineering team lead (Karthik).</li>
-      <li><strong>Editing dates manually.</strong> Every date auto-populates from a column move. Editing them corrupts the analysis. If a date prompt appears in the UI asking you to enter one, that's a bug — flag it in <code>tmp-repair-process</code>.</li>
+      <li><strong>Editing dates manually.</strong> Every date auto-populates from a column move. Editing them corrupts the analysis. If a date prompt appears in the UI asking you to enter one, that's a bug — flag it in <code>tmp-repair-refurb-process</code>.</li>
       <li><strong>Adding new properties to cards.</strong> The schema is locked. Only Ops team can change structure. If a property gets added to one card, it appears on the template forever. Ask Sam if you think something is missing.</li>
       <li><strong>Putting the packed robot on a shelf.</strong> After 1pm, hold overnight in the repair room instead. Pack-out only accepts physical handoffs before 1pm — nothing goes on a shelf.</li>
       <li><strong>Waiting for engineering in the wrong column.</strong> If you're waiting on engineering, the card belongs in <em>Engineering Review</em> — not <em>Inspection</em> or <em>Repair in Progress</em>. Move it, or the turnaround metric gets skewed.</li>
@@ -954,14 +954,14 @@
   <div class="section-tag">04.5 · Known gaps</div>
   <h2 class="section">Known gaps &amp; active issues</h2>
   <p class="section-lede">
-    These are things we know are broken or unfinished. Flag them in <code>tmp-repair-process</code> when you hit them. Ops will review and resolve.
+    These are things we know are broken or unfinished. Flag them in <code>tmp-repair-refurb-process</code> when you hit them. Ops will review and resolve.
   </p>
 
   <div class="mistakes" style="border-left-color: var(--post); background: #FCF6F1;">
     <h3 style="color: var(--post);">Broken / in-flight</h3>
     <ul>
       <li><strong>Slack links missing on Notion cards.</strong> The auto-population (Alessandro's automation) is not firing consistently. Without the Slack link, repair loses all history context. Flag any card that arrives without one.</li>
-      <li><strong>Robots arriving with no Notion card.</strong> Happened with Netflix shoot bots and occasional customer returns. Post in <code>tmp-repair-process</code> with the robot ID and where it came from; Ops opens the card. Ops will work with marketing team to tighten these cases.</li>
+      <li><strong>Robots arriving with no Notion card.</strong> Happened with Netflix shoot bots and occasional customer returns. Post in <code>tmp-repair-refurb-process</code> with the robot ID and where it came from; Ops opens the card. Ops will work with marketing team to tighten these cases.</li>
       <li><strong>Return-to-shipper backlog.</strong> ~30 robots have been received back with no customer outreach attempted. The tracking sheet Sam maintained was abandoned two months ago. Ops is rebuilding this.</li>
       <li><strong>Priority labels not routing correctly.</strong> High/medium/low labels on cards are not reliably triggering the priority queue. Sam is fixing. Until then, use FIFO with SLA-breach as the override.</li>
       <li><strong>Pack-out Notion access.</strong> Sahil and the pack-out crew don't have edit access to Matic Robots. Workaround: repair team DRI stays on the card through Shipped.</li>
@@ -1008,7 +1008,7 @@
 
   <footer>
     <span>Field Returns · SOP-01 · v2.0 · 8.4.2026</span>
-    <span>Questions → Operations · Flag issues in <code>#tmp-repair-process</code></span>
+    <span>Questions → Operations · Flag issues in <code>#tmp-repair-refurb-process</code></span>
   </footer>
 
 </div>
