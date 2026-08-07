@@ -398,7 +398,7 @@
 <div class="page">
 
   <div class="doc-meta">
-    <span class="id">Ops · Field Returns · SOP-01 · v2.0</span>
+    <span class="id">Operations · Field Returns · SOP-01 · v2.0</span>
     <span>Updated 8.4.2026 · For the Repair Team</span>
   </div>
 
@@ -414,10 +414,10 @@
       <li><strong>Every card has exactly one DRI at every stage.</strong> If you touch a card, your name goes on it. If you see a card without a DRI, flag it in <code>tmp-repair-refurb-process</code>.</li>
       <li><strong>Do not edit dates.</strong> Every date field auto-populates when the card moves columns. If a date prompt appears asking you to fill it in, flag it — don't fill it. If a date is empty, the card was never in that column.</li>
       <li><strong>These are 4 important properties to fill in:</strong> DRI, Primary Issue, Secondary Issue, Outcome. Outcome should only be selected on the Post Field Returns board.</li>
-      <li><strong>Do not add properties, views, or automations.</strong> The card schema is locked — only the operations team can change structure. Ask Ops if you think something is missing.</li>
+      <li><strong>Do not add properties, views, or automations.</strong> The card schema is locked — only Operations can change structure. Ask Operations if you think something is missing.</li>
       <li><strong>Set Outcome last.</strong> Only after inspection, repair, or refurb has actually concluded — never on intake.</li>
       <li><strong>Triage in Robot Received is FIFO by Robot Received date.</strong> Exception: a high-priority card jumps the line only if no non-priority card is within a day of breaching the 5-day SLA.</li>
-      <li><strong>Flag broken things in <code>tmp-repair-refurb-process</code>.</strong> Missing Slack link on the card, missing Notion card for a physical robot, broken automation, stuck stage. Ops team will review and resolve.</li>
+      <li><strong>Flag broken things in <code>tmp-repair-refurb-process</code>.</strong> Missing Slack link on the card, missing Notion card for a physical robot, broken automation, stuck stage. Operations will review and resolve.</li>
     </ol>
   </div>
 
@@ -425,7 +425,7 @@
   <div class="section-tag">00 · Context</div>
   <h2 class="section">Why the Kanban matters</h2>
   <p class="section-lede">
-    This board is the source of truth for ops reporting. Data flows out of Notion through ETL into Octopus (data warehouse) and lands in Grafana dashboards used by Ops, Engineering, and Finance. If the board is wrong, the dashboards are wrong — and someone downstream makes a decision on bad numbers.
+    This board is the source of truth for Operations reporting. Data flows out of Notion through ETL into Octopus (data warehouse) and lands in Grafana dashboards used by Operations, Engineering, and Finance. If the board is wrong, the dashboards are wrong — and someone downstream makes a decision on bad numbers.
   </p>
   <ul style="margin: 8px 0 24px 24px; padding: 0; line-height: 1.7;">
     <li>P95 turnaround time (from Robot Received to Shipped) — Matic target is <strong>5 business days</strong>.</li>
@@ -676,7 +676,7 @@
         <h3>Return in Progress</h3>
         <div class="stage-status">Column · Awaiting robot</div>
         <p class="action-line"><strong>What's happening</strong>The label is with the customer. The card sits here until the robot physically arrives at Matic.</p>
-        <p class="action-line"><strong>Your action</strong>Card should not sit here for more than 2 weeks. Check shipping status or follow up with customer if they have not shipped it yet.</p>
+        <p class="action-line"><strong>Your action</strong>Check shipping status or follow up with customer if they have not shipped it yet.</p>
         <div class="fields">
           <span class="chip dri">DRI: Sam</span>
         </div>
@@ -688,7 +688,7 @@
       <div class="stage-body">
         <h3>Robot Received</h3>
         <div class="stage-status">Column · Holding &amp; triage</div>
-        <p class="action-line"><strong>Who moves card</strong>Whoever from the repair team physically pulls the robot from the receiving pile and looks up the customer. If volume is high (~40 cards/day); the whole team pitches in.</p>
+        <p class="action-line"><strong>Who moves card</strong>Whoever from the repair team physically pulls the robot from the receiving pile and looks up the customer. If volume is high (~40 cards/day), the whole team pitches in.</p>
         <p class="action-line"><strong>Tag yourself as DRI</strong>The person who moves the card is the DRI at this stage. There is no auto-tag. If Robot Received has a card without a DRI, flag it in <code>tmp-repair-refurb-process</code>.</p>
         <p class="action-line"><strong>Auto-fills</strong><span class="chip">Arrived at Matic date</span></p>
         <p class="action-line"><strong>Return-to-shipper robots</strong>Separate pile in the corner (labeled). Different flow — do not put them in the main pile.</p>
@@ -786,7 +786,7 @@
       <div class="stage-body">
         <h3>Shipped</h3>
         <div class="stage-status">Column · Terminal</div>
-        <p class="action-line"><strong>Who moves card</strong>Sahil, after packaging and generating the return shipping label. If someone else if in packout and doesn't have Notion access on a given day, the repair team DRI moves it on their behalf.</p>
+        <p class="action-line"><strong>Who moves card</strong>Sahil, after packaging and generating the return shipping label. If someone else is on pack-out and doesn't have Notion access on a given day, the repair team DRI moves it on their behalf.</p>
         <p class="action-line"><strong>Auto-fills</strong><span class="chip">Date Shipped Back to Customer</span> pulled from the Shopify fulfillment date.</p>
         <p class="action-line"><strong>Safety net</strong>Even if the card isn't moved manually, the ship date will still populate from Shopify — but always move the card so the board reflects reality.</p>
         <p class="action-line"><strong>Later</strong><span class="chip">Date Customer Received</span> auto-fills when tracking shows delivery.</p>
@@ -901,7 +901,7 @@
         <h3>Refurb Complete</h3>
         <div class="stage-status">Column · Ready for allocation</div>
         <p class="action-line"><strong>What's happening</strong>Only refurbished robots land here. Like-new robots skipped this stage and went straight to <em>Return to Inventory</em>.</p>
-        <p class="action-line"><strong>Set Outcome</strong>Pick from the four allocation outcomes below based on where the robot is going. The card leaves this column when Outcome is set.</p>
+        <p class="action-line"><strong>Set Outcome</strong>Pick from the five allocation outcomes below based on where the robot is going. The card leaves this column when Outcome is set.</p>
         <div class="decision">
           <strong>Allocation outcomes</strong>
           <ul>
@@ -944,7 +944,7 @@
       <li><strong>Setting Outcome on intake.</strong> Outcome is a conclusion, not a category. It gets set at the end of inspection, repair, or refurb — never on the way in.</li>
       <li><strong>Scrapping robots.</strong> If a robot might be scrapped, it goes through inspection first. For anything unusual, it should be flagged to the Engineering team lead (Karthik).</li>
       <li><strong>Editing dates manually.</strong> Every date auto-populates from a column move. Editing them corrupts the analysis. If a date prompt appears in the UI asking you to enter one, that's a bug — flag it in <code>tmp-repair-refurb-process</code>.</li>
-      <li><strong>Adding new properties to cards.</strong> The schema is locked. Only Ops team can change structure. If a property gets added to one card, it appears on the template forever. Ask Sam if you think something is missing.</li>
+      <li><strong>Adding new properties to cards.</strong> The schema is locked. Only Operations can change structure. If a property gets added to one card, it appears on the template forever. Ask Operations if you think something is missing.</li>
       <li><strong>Putting the packed robot on a shelf.</strong> After 1pm, hold overnight in the repair room instead. Pack-out only accepts physical handoffs before 1pm — nothing goes on a shelf.</li>
       <li><strong>Waiting for engineering in the wrong column.</strong> If you're waiting on engineering, the card belongs in <em>Engineering Review</em> — not <em>Inspection</em> or <em>Repair in Progress</em>. Move it, or the turnaround metric gets skewed.</li>
     </ul>
@@ -954,17 +954,17 @@
   <div class="section-tag">04.5 · Known gaps</div>
   <h2 class="section">Known gaps &amp; active issues</h2>
   <p class="section-lede">
-    These are things we know are broken or unfinished. Flag them in <code>tmp-repair-refurb-process</code> when you hit them. Ops will review and resolve.
+    These are things we know are broken or unfinished. Flag them in <code>tmp-repair-refurb-process</code> when you hit them. Operations will review and resolve.
   </p>
 
   <div class="mistakes" style="border-left-color: var(--post); background: #FCF6F1;">
     <h3 style="color: var(--post);">Broken / in-flight</h3>
     <ul>
       <li><strong>Slack links missing on Notion cards.</strong> The auto-population (Alessandro's automation) is not firing consistently. Without the Slack link, repair loses all history context. Flag any card that arrives without one.</li>
-      <li><strong>Robots arriving with no Notion card.</strong> Happened with Netflix shoot bots and occasional customer returns. Post in <code>tmp-repair-refurb-process</code> with the robot ID and where it came from; Ops opens the card. Ops will work with marketing team to tighten these cases.</li>
-      <li><strong>Return-to-shipper backlog.</strong> ~30 robots have been received back with no customer outreach attempted. The tracking sheet Sam maintained was abandoned two months ago. Ops is rebuilding this.</li>
+      <li><strong>Robots arriving with no Notion card.</strong> Happened with Netflix shoot bots and occasional customer returns. Post in <code>tmp-repair-refurb-process</code> with the robot ID and where it came from; Operations opens the card. Operations will work with marketing team to tighten these cases.</li>
+      <li><strong>Return-to-shipper backlog.</strong> ~30 robots have been received back with no customer outreach attempted. The tracking sheet Sam maintained was abandoned two months ago. Operations is rebuilding this.</li>
       <li><strong>Priority labels not routing correctly.</strong> High/medium/low labels on cards are not reliably triggering the priority queue. Sam is fixing. Until then, use FIFO with SLA-breach as the override.</li>
-      <li><strong>HubSpot ticket owner vs. submitter.</strong> When the ticket submitter and the robot owner are different people (spouse, family member), it's confusing on the Notion card. Ops is looking into this to see if both owner and ticket submitter can be populated separately.</li>
+      <li><strong>HubSpot ticket owner vs. submitter.</strong> When the ticket submitter and the robot owner are different people (spouse, family member), it's confusing on the Notion card. Operations is looking into this to see if both owner and ticket submitter can be populated separately.</li>
       <li><strong>Engineering response lag.</strong> Slack replies from engineering sometimes land at 8–9pm when the repair shift is off. Vivek to sync with Karthik and Jerome on aligning hardware team leads to the workflow.</li>
       <li><strong>FedEx late-day deliveries.</strong> Robots arriving after receiving is closed get checked in the next morning, which lumps the data. Accepted as-is for now; being monitored.</li>
     </ul>
@@ -992,7 +992,7 @@
     </tbody>
   </table>
 
-  <h3 style="font-family:Georgia,serif; font-size:18px; margin: 32px 0 4px;">These properties should never be blank, unless it has not touched respective stage.</h3>
+  <h3 style="font-family:Georgia,serif; font-size:18px; margin: 32px 0 4px;">These properties should never be blank, unless the card hasn't reached the relevant stage yet.</h3>
   <table class="ref">
     <thead>
       <tr><th>Field</th><th>When to set</th></tr>
@@ -1001,7 +1001,7 @@
       <tr><td><code>DRI</code></td><td>Every column move. Never leave blank.</td></tr>
       <tr><td><code>Primary Issue</code></td><td>During Inspection.</td></tr>
       <tr><td><code>Secondary Issue</code></td><td>During Inspection, if applicable.</td></tr>
-      <tr><td><code>Outcome</code></td><td>Only at the end — after inspection, repair, or refurb concludes. Values: <em>Shipped, Return to Inventory, Team Testing, Allocated Engineering/Dev, Allocated Replacement, Allocated Marketing, Allocated Resale, Scrapped.</em></td></tr>
+      <tr><td><code>Outcome</code></td><td>Only at the end — after inspection, repair, or refurb concludes. Values: <em>Return to Inventory, Team Testing, Allocated Engineering/Dev, Allocated Replacement, Allocated Marketing, Allocated Resale, Scrapped.</em></td></tr>
     </tbody>
   </table>
 
