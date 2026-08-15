@@ -410,14 +410,14 @@
   <div class="rules">
     <h2>Ground rules — read before touching a card</h2>
     <ol>
-      <li><strong>Move cards column by column.</strong> Never skip a stage. If a robot comes in and doesn't need repair, it still passes through Inspection before it moves on. Inspections for non-repair robots are handled on the Post Field Returns board. The one exception: Engineering Review can be skipped if it isn't needed.</li>
+      <li><strong>Move cards column by column.</strong> Never skip a stage. If a robot comes in and doesn't need repair, it still passes through Inspection before it moves on. Inspections for non-repair robots are handled on the Refurbishment Board. The one exception: Engineering Review can be skipped if it isn't needed.</li>
       <li><strong>Every card has exactly one DRI at every stage.</strong> If you touch a card, your name goes on it. If you see a card without a DRI, flag it in <code>tmp-repair-refurb-process</code>.</li>
       <li><strong>Do not edit dates.</strong> Every date field auto-populates when the card moves columns. If a date prompt appears asking you to fill it in, flag it — don't fill it. If a date is empty, the card was never in that column.</li>
-      <li><strong>These are 4 important properties to fill in:</strong> DRI, Primary Issue, Secondary Issue, Outcome. Outcome should only be selected on the Post Field Returns board.</li>
+      <li><strong>These are 4 important properties to fill in:</strong> DRI, Primary Issue, Secondary Issue, Outcome. Outcome should only be selected on the Refurbishment Board.</li>
       <li><strong>Do not add properties, views, or automations.</strong> The card schema is locked — only Operations can change structure. Ask Operations if you think something is missing.</li>
       <li><strong>Set Outcome last.</strong> Only after inspection, repair, or refurb has actually concluded — never on intake.</li>
       <li><strong>Triage in Robot Received is FIFO by Robot Received date.</strong> Exception: a high-priority card jumps the line only if no non-priority card is within a day of breaching the 5-day SLA.</li>
-      <li><strong>Flag broken things in <code>tmp-repair-refurb-process</code>.</strong> Missing Slack link on the card, missing Notion card for a physical robot, broken automation, stuck stage. Operations will review and resolve.</li>
+      <li><strong>Flag broken things in <code>tmp-repair-refurb-process</code>.</strong> Missing Slack link on the card. Operations will review and resolve.</li>
     </ol>
   </div>
 
@@ -442,7 +442,7 @@
   <div class="section-tag">01 · Overview</div>
   <h2 class="section">Process Flow</h2>
   <p class="section-lede">
-    A card always starts in <strong>Return Label Needed</strong>. It always ends in one of the terminal states: <strong>Shipped</strong>, <strong>Return to Inventory</strong>, <strong>Team Testing</strong>, <strong>Allocated Engineering/Dev</strong>, <strong>Allocated Replacement</strong>, <strong>Allocated Marketing</strong>, <strong>Allocated Resale</strong>, or <strong>Scrapped</strong>. What happens in the middle depends on the return type — Repair stays on the main board; Refund and Replacement branch to the Post Field Returns board after Robot Received.
+    A card always starts in <strong>Return Label Needed</strong>. It always ends in one of the terminal states: <strong>Shipped</strong>, <strong>Return to Inventory</strong>, <strong>Team Testing</strong>, <strong>Allocated Engineering/Dev</strong>, <strong>Allocated Replacement</strong>, <strong>Allocated Marketing</strong>, <strong>Allocated Resale</strong>, or <strong>Scrapped</strong>. What happens in the middle depends on the return type — Repair stays on the Repairs Board; Refund and Replacement branch to the Refurbishment Board after Robot Received.
   </p>
 
   <div class="diagram">
@@ -489,7 +489,7 @@
       <path d="M 450 249 Q 340 295 305 313" fill="none" stroke="#1D4E7C" stroke-width="1.5" marker-end="url(#arrow-repair)"/>
       <path d="M 630 249 Q 890 295 945 313" fill="none" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
 
-      <!-- ============ MAIN REPAIRS BOARD ============ -->
+      <!-- ============ REPAIRS BOARD ============ -->
       <g>
         <rect x="175" y="315" width="260" height="54" fill="#E8F0F8" stroke="#1D4E7C" stroke-width="1.5"/>
         <text x="305" y="347" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#1D4E7C">Inspection in Progress</text>
@@ -530,11 +530,11 @@
         <text x="305" y="681" text-anchor="middle" font-family="monospace" font-size="10" fill="#E8F0F8">terminal · Sahil owns · Shopify date</text>
       </g>
 
-      <!-- ============ POST FIELD RETURNS BOARD ============ -->
+      <!-- ============ REFURBISHMENT BOARD ============ -->
       <g>
         <rect x="815" y="315" width="260" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
         <text x="945" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#A65B2E">To Be Inspected</text>
-        <text x="945" y="358" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">inbox · Rahul assigns DRI</text>
+        <text x="945" y="358" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7686">inbox · Jugal assigns DRI</text>
       </g>
       <line x1="945" y1="369" x2="945" y2="393" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
 
@@ -574,8 +574,23 @@
       <!-- ER dashed loop back to Refurb in Progress (short horizontal arrow at same y) -->
       <path d="M 825 502 L 833 502" fill="none" stroke="#A65B2E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-post)"/>
 
-      <!-- Like-new QC → Return to Inventory (long arrow down) -->
-      <line x1="577" y1="529" x2="577" y2="633" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <!-- Like-new QC → Upgrade to most recent hardware version -->
+      <line x1="577" y1="529" x2="577" y2="553" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+
+      <!-- Upgrade to most recent hardware version (like-new path) -->
+      <g>
+        <rect x="490" y="555" width="175" height="54" fill="#F7ECE2" stroke="#A65B2E" stroke-width="1.5"/>
+        <text x="577" y="577" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-weight="600" fill="#A65B2E">Upgrade to most recent</text>
+        <text x="577" y="594" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-weight="600" fill="#A65B2E">hardware version</text>
+      </g>
+
+      <!-- If upgraded → Return to Inventory -->
+      <line x1="577" y1="609" x2="577" y2="633" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <text x="571" y="625" text-anchor="end" font-family="monospace" font-size="9" fill="#6B7686">if upgraded</text>
+
+      <!-- If not upgradeable → Refurb Complete -->
+      <path d="M 665 585 Q 770 620 833 650" fill="none" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
+      <text x="672" y="578" text-anchor="start" font-family="monospace" font-size="9" fill="#6B7686">if not upgradeable</text>
 
       <!-- Refurb path: Refurb in Progress → QC in Progress → Refurb Complete -->
       <line x1="945" y1="529" x2="945" y2="553" stroke="#A65B2E" stroke-width="1.5" marker-end="url(#arrow-post)"/>
@@ -634,21 +649,17 @@
       <path d="M 1035 689 Q 1150 715 1265 733" fill="none" stroke="#4A6B3A" stroke-width="1.5" marker-end="url(#arrow-post)"/>
 
       <!-- Column labels at very bottom -->
-      <text x="305" y="815" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1D4E7C" letter-spacing="1">MAIN REPAIRS BOARD</text>
-      <text x="945" y="815" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#A65B2E" letter-spacing="1">POST FIELD RETURNS BOARD</text>
+      <text x="305" y="815" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1D4E7C" letter-spacing="1">REPAIRS BOARD</text>
+      <text x="945" y="815" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#A65B2E" letter-spacing="1">REFURBISHMENT BOARD</text>
     </svg>
 
-    <div class="legend">
-      <div class="legend-item"><span class="legend-swatch" style="background:#E8F0F8; border:1px solid #1D4E7C;"></span>Main Repairs stage</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#F7ECE2; border:1px solid #A65B2E;"></span>Post Field Returns stage</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#1D4E7C;"></span>Shipping terminal</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#4A6B3A;"></span>Outcome terminal</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#F7E4E1; border:1px solid #B23A2E;"></span>Scrap terminal</div>
+    <div style="font-size:13px; line-height:1.5; color:var(--ink-soft); background:var(--post-soft); border-left:3px solid var(--post); padding:10px 14px; margin-top:24px;">
+      <strong style="color:var(--post);">Cross-board jump:</strong> if a card's return type is flipped to Refund/Replacement mid-flow, it leaves the Repairs Board and jumps to the matching stage on the Refurbishment Board — Inspection in Progress, Engineering Review, or QC in Progress.
     </div>
   </div>
 
   <!-- ================= PIPELINE 1 ================= -->
-  <div class="section-tag">02 · Main Repairs Board</div>
+  <div class="section-tag">02 · Repairs Board</div>
   <h2 class="section">The repair pipeline, stage by stage</h2>
   <p class="section-lede">
     For robots that will be repaired and sent back to the same customer. This is the default path. If the return type is Refund or Replacement, the card branches off at Robot Received — see Section 03.
@@ -695,8 +706,8 @@
         <div class="decision">
           <strong>Return type routing</strong>
           <ul>
-            <li>If <strong>Repair</strong> → the card <strong>stays in Robot Received</strong> with you as DRI. It waits here until the repair team is ready to pick it up. Triage is FIFO by Robot Received date, with SLA-breach risk as the only override.</li>
-            <li>If <strong>Refund</strong> or <strong>Replacement</strong> → automation moves the card straight to the Post Field Returns board, into the <em>To Be Inspected</em> column. No further action on this board.</li>
+            <li>If <strong>Repair</strong> → the card <strong>stays in Robot Received</strong> with you as DRI. It waits here until the repair team is ready to pick it up. Triage is FIFO by Robot Received date.</li>
+            <li>If <strong>Refund</strong> or <strong>Replacement</strong> → automation moves the card straight to the Refurbishment Board, into the <em>To Be Inspected</em> column. No further action on this board.</li>
           </ul>
         </div>
         <div class="fields">
@@ -786,7 +797,7 @@
       <div class="stage-body">
         <h3>Shipped</h3>
         <div class="stage-status">Column · Terminal</div>
-        <p class="action-line"><strong>Who moves card</strong>Sahil, after packaging and generating the return shipping label. If someone else is on pack-out and doesn't have Notion access on a given day, the repair team DRI moves it on their behalf.</p>
+        <p class="action-line"><strong>Who moves card</strong>Pack-out packages the robot and generates the return shipping label. Sahil moves the card to Shipped after FedEx has picked up the packages (around 3:30pm).</p>
         <p class="action-line"><strong>Auto-fills</strong><span class="chip">Date Shipped Back to Customer</span> pulled from the Shopify fulfillment date.</p>
         <p class="action-line"><strong>Safety net</strong>Even if the card isn't moved manually, the ship date will still populate from Shopify — but always move the card so the board reflects reality.</p>
         <p class="action-line"><strong>Later</strong><span class="chip">Date Customer Received</span> auto-fills when tracking shows delivery.</p>
@@ -798,14 +809,14 @@
   </div>
 
   <!-- ================= PIPELINE 2 ================= -->
-  <div class="section-tag">03 · Post Field Returns Board</div>
+  <div class="section-tag">03 · Refurbishment Board</div>
   <h2 class="section">The refund &amp; replacement pipeline</h2>
   <p class="section-lede">
     Cards branch here from Robot Received when the return type is Refund or Replacement. The refurb team owns this board. Refunds still need to happen quickly, so treat these with urgency — don't leave robots sitting in the inbox.
   </p>
 
   <div class="branch-callout">
-    <strong>Handoff from the repairs board</strong>
+    <strong>Handoff from the Repairs Board</strong>
     A card lands in the <em>To Be Inspected</em> column via automation, based on the return type set in HubSpot. The Outcome field must be blank on arrival — Outcome is only set once inspection or refurb concludes.
   </div>
 
@@ -816,11 +827,11 @@
       <div class="stage-body">
         <h3>To Be Inspected</h3>
         <div class="stage-status">Column · Inbox</div>
-        <p class="action-line"><strong>How card arrives</strong>Automation from the Robot Received column on the main board, triggered by return type = Refund or Replacement. Also: if a card on the repair board has its return type flipped to Refund/Replacement mid-flow, automation moves it here from whatever stage it was in.</p>
-        <p class="action-line"><strong>Rahul's job</strong>Check this column daily. Assign a refurb team member as DRI and move the card to <em>Inspection in Progress</em>. Refunds should not sit here waiting.</p>
+        <p class="action-line"><strong>How card arrives</strong>Automation from the Robot Received column on the main board, triggered by return type = Refund or Replacement. Also: if a card on the repair board has its return type flipped to Refund/Replacement mid-flow, automation jumps it to the matching stage on this board — Inspection in Progress, Engineering Review, or QC in Progress. From any other repair stage it lands here in To Be Inspected.</p>
+        <p class="action-line"><strong>Jugal's job</strong>Check this column daily. Assign a refurb team member as DRI and move the card to <em>Inspection in Progress</em>. Refunds should not sit here waiting.</p>
         <p class="action-line"><strong>Triage rule</strong>By priority, not FIFO. SLA pressure is lower than the repair pipeline, but backlogs still get flagged.</p>
         <div class="fields">
-          <span class="chip dri">DRI: Rahul</span>
+          <span class="chip dri">DRI: Jugal</span>
         </div>
       </div>
     </div>
@@ -885,7 +896,7 @@
         <div class="decision">
           <strong>After QC passes</strong>
           <ul>
-            <li>If this robot was <strong>like-new</strong> and skipped Refurb → set Outcome = <em>Return to Inventory</em>. The card is done.</li>
+            <li>If this robot was <strong>like-new</strong> and skipped Refurb → move to <em>Upgrade to most recent hardware version</em>.</li>
             <li>If this robot came through <strong>Refurb in Progress</strong> → move card to <em>Refurb Complete</em>. Outcome gets set there.</li>
           </ul>
         </div>
@@ -898,9 +909,25 @@
     <div class="stage post">
       <div class="stage-num">06</div>
       <div class="stage-body">
+        <h3>Upgrade to most recent hardware version</h3>
+        <div class="stage-status">Column · Like-new path</div>
+        <p class="action-line"><strong>Your job</strong>Bring the robot up to the most recent hardware version before it goes back to inventory.</p>
+        <div class="decision">
+          <strong>After the upgrade attempt</strong>
+          <ul>
+            <li>If the robot <strong>can be upgraded</strong> to the most recent hardware version → set Outcome = <em>Return to Inventory</em>. The card is done.</li>
+            <li>If the robot <strong>cannot be upgraded</strong> to the most recent hardware version → move card to <em>Refurb Complete</em>. Outcome gets set there.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage post">
+      <div class="stage-num">07</div>
+      <div class="stage-body">
         <h3>Refurb Complete</h3>
         <div class="stage-status">Column · Ready for allocation</div>
-        <p class="action-line"><strong>What's happening</strong>Only refurbished robots land here. Like-new robots skipped this stage and went straight to <em>Return to Inventory</em>.</p>
+        <p class="action-line"><strong>What's happening</strong>Refurbished robots land here. Like-new robots that pass QC and can be upgraded to the most recent hardware version go straight to <em>Return to Inventory</em> — only those that can't be upgraded land here.</p>
         <p class="action-line"><strong>Set Outcome</strong>Pick from the five allocation outcomes below based on where the robot is going. The card leaves this column when Outcome is set.</p>
         <div class="decision">
           <strong>Allocation outcomes</strong>
@@ -920,7 +947,7 @@
       <div class="stage-body">
         <h3>Outcomes (terminal)</h3>
         <div class="stage-status" style="color: var(--outcome);">Set on the Outcome field</div>
-        <p class="action-line"><strong>Return to Inventory</strong>Set at <em>QC in Progress</em> on the like-new path. Robot looks brand new and passes QC. Goes back to new inventory.</p>
+        <p class="action-line"><strong>Return to Inventory</strong>Set at <em>Upgrade to most recent hardware version</em> on the like-new path. Robot passes QC and is upgraded to the most recent hardware version. Goes back to new inventory.</p>
         <p class="action-line"><strong>Team Testing</strong>Set at <em>Refurb Complete</em>. Robot is retained for internal team testing.</p>
         <p class="action-line"><strong>Allocated Engineering/Dev</strong>Set at <em>Refurb Complete</em> or <em>Engineering Review</em>. Robot goes to engineering for dev work or a reliability study.</p>
         <p class="action-line"><strong>Allocated Replacement</strong>Set at <em>Refurb Complete</em>. Robot fulfills a customer replacement order.</p>
@@ -936,7 +963,6 @@
   <h2 class="section">Common mistakes to stop making</h2>
 
   <div class="mistakes">
-    <h3>Things that broke the data — don't repeat these</h3>
     <ul>
       <li><strong>Skipping columns.</strong> Cards going from Robot Received straight to QC (bypassing Inspection and Repair) leave gaps in every date field. (Engineering Review is the only stage that can be skipped.)</li>
       <li><strong>Leaving DRI blank.</strong> If a card has no owner, no one is looking at it. Set DRI at every stage. There is no auto-tag on Robot Received — whoever moves the card owns it.</li>
@@ -964,7 +990,6 @@
       <li><strong>Robots arriving with no Notion card.</strong> Happened with Netflix shoot bots and occasional customer returns. Post in <code>tmp-repair-refurb-process</code> with the robot ID and where it came from; Operations opens the card. Operations will work with marketing team to tighten these cases.</li>
       <li><strong>Return-to-shipper backlog.</strong> ~30 robots have been received back with no customer outreach attempted. The tracking sheet Sam maintained was abandoned two months ago. Operations is rebuilding this.</li>
       <li><strong>Priority labels not routing correctly.</strong> High/medium/low labels on cards are not reliably triggering the priority queue. Sam is fixing. Until then, use FIFO with SLA-breach as the override.</li>
-      <li><strong>HubSpot ticket owner vs. submitter.</strong> When the ticket submitter and the robot owner are different people (spouse, family member), it's confusing on the Notion card. Operations is looking into this to see if both owner and ticket submitter can be populated separately.</li>
       <li><strong>Engineering response lag.</strong> Slack replies from engineering sometimes land at 8–9pm when the repair shift is off. Vivek to sync with Karthik and Jerome on aligning hardware team leads to the workflow.</li>
       <li><strong>FedEx late-day deliveries.</strong> Robots arriving after receiving is closed get checked in the next morning, which lumps the data. Accepted as-is for now; being monitored.</li>
     </ul>
